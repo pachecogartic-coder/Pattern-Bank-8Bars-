@@ -1235,7 +1235,7 @@ bool PatternEditor::doubleCurrentPattern()
         {
             const auto wantedBeats = divisionBeats (target.division) * 2.0;
             int closest = 0;
-            for (int candidate = 1; candidate < 27; ++candidate)
+            for (int candidate = 1; candidate < 30; ++candidate)
                 if (std::abs (divisionBeats (candidate) - wantedBeats)
                     < std::abs (divisionBeats (closest) - wantedBeats))
                     closest = candidate;

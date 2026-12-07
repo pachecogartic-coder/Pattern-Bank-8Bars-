@@ -1256,7 +1256,7 @@ StepShaperEditor::StepShaperEditor (Model& modelToUse, Engine* engineToDisplay, 
         if (onParameterMenu) { onParameterMenu (lane, state->lanes[lane].sync ? Parameter::division : Parameter::speed, screenPosition); return; }
         if (! state->lanes[lane].sync) return;
         juce::PopupMenu menu;
-        for (int division = 0; division < 27; ++division)
+        for (int division = 0; division < 30; ++division)
             menu.addItem (division + 1, divisionName (division), true, division == state->lanes[lane].division);
         const auto safe = juce::Component::SafePointer<StepShaperEditor> (this);
         menu.showMenuAsync (juce::PopupMenu::Options().withTargetScreenArea ({ screenPosition.x, screenPosition.y, 1, 1 }),
@@ -2062,7 +2062,7 @@ void StepShaperEditor::configureRateControl (bool synced)
     speedLabel.setText ("SPEED", juce::dontSendNotification);
     if (synced)
     {
-        speedSlider.setRange (0.0, 26.0, 1.0);
+        speedSlider.setRange (0.0, 29.0, 1.0);
         speedSlider.setSkewFactor (1.0);
         speedSlider.setTextValueSuffix ({});
         speedSlider.textFromValueFunction = [] (double value)
@@ -2071,9 +2071,9 @@ void StepShaperEditor::configureRateControl (bool synced)
         };
         speedSlider.valueFromTextFunction = [] (const juce::String& value)
         {
-            for (int division = 0; division < 27; ++division)
+            for (int division = 0; division < 30; ++division)
                 if (value.trim().equalsIgnoreCase (divisionName (division))) return static_cast<double> (division);
-            return static_cast<double> (std::clamp (value.getIntValue(), 0, 26));
+            return static_cast<double> (std::clamp (value.getIntValue(), 0, 29));
         };
     }
     else

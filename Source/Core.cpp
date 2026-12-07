@@ -15,19 +15,21 @@ namespace stepshaper
 {
 namespace
 {
-constexpr std::array<double, 27> divisionLengths {
+constexpr std::array<double, 30> divisionLengths {
     0.0416666667, 0.0625, 0.09375, 0.0833333333, 0.125, 0.1875,
     0.1666666667, 0.25, 0.375, 0.3333333333, 0.5, 0.75,
     0.6666666667, 1.0, 1.5, 1.3333333333, 2.0, 3.0,
     2.6666666667, 4.0, 6.0, 5.3333333333, 8.0, 12.0,
-    10.6666666667, 16.0, 24.0
+    10.6666666667, 16.0, 24.0,
+    21.3333333333, 32.0, 48.0
 };
-constexpr std::array<const char*, 27> divisionNames {
+constexpr std::array<const char*, 30> divisionNames {
     "1/64 T", "1/64", "1/64 D", "1/32 T", "1/32", "1/32 D",
     "1/16 T", "1/16", "1/16 D", "1/8 T", "1/8", "1/8 D",
     "1/4 T", "1/4", "1/4 D", "1/2 T", "1/2", "1/2 D",
     "1 bar T", "1 bar", "1 bar D", "2 bars T", "2 bars", "2 bars D",
-    "4 bars T", "4 bars", "4 bars D"
+    "4 bars T", "4 bars", "4 bars D",
+    "8 bars T", "8 bars", "8 bars D"
 };
 
 int migrateLegacyDivisionOrder (int division) noexcept
@@ -743,7 +745,7 @@ void applySettingsToLane (LaneState& lane, const PatternSettings& settings) noex
 PatternSettings validatedSettings (PatternSettings settings) noexcept
 {
     settings.speedHz = std::clamp (settings.speedHz, 0.01f, 20.0f);
-    settings.division = std::clamp (settings.division, 0, 26);
+    settings.division = std::clamp (settings.division, 0, 29);
     settings.timingFeel = static_cast<TimingFeel> (std::clamp (static_cast<int> (settings.timingFeel), 0, 2));
     settings.changeMode = static_cast<ChangeMode> (std::clamp (static_cast<int> (settings.changeMode), 0,
                                                                static_cast<int> (ChangeMode::count) - 1));
@@ -2077,7 +2079,7 @@ double Engine::periodBeats (const LaneState& lane) noexcept
     const auto modulation = std::clamp (lane.mod1 * lane.modSpeed[0] + lane.mod2 * lane.modSpeed[1],
                                         -1.0f, 1.0f);
     const auto division = std::clamp (static_cast<int> (std::lround (lane.division + modulation * 26.0f)),
-                                      0, 26);
+                                      0, 29);
     return divisionBeats (division);
 }
 
@@ -2386,7 +2388,7 @@ int parameterToHost (const LaneState& lane, Parameter parameter) noexcept
         }
         case Parameter::speed: return static_cast<int> (std::lround ((std::log (lane.speedHz / 0.01f) / std::log (2000.0f)) * maxHost));
         case Parameter::sync: return lane.sync ? maxHost : 0;
-        case Parameter::division: return static_cast<int> (std::lround (lane.division * maxHost / 26.0));
+        case Parameter::division: return static_cast<int> (std::lround (lane.division * maxHost / 29.0));
         case Parameter::timingFeel: return static_cast<int> (lane.timingFeel) * (maxHost / 2);
         case Parameter::changeMode: return static_cast<int> (std::lround (static_cast<int> (lane.changeMode) * maxHost / 6.0));
         case Parameter::enabled: return lane.enabled ? maxHost : 0;
@@ -2420,7 +2422,7 @@ void setParameterFromHost (LaneState& lane, Parameter parameter, int hostValue) 
         }
         case Parameter::speed: lane.speedHz = 0.01f * std::pow (2000.0f, normal); break;
         case Parameter::sync: lane.sync = normal >= 0.5f; break;
-        case Parameter::division: lane.division = std::clamp (static_cast<int> (std::lround (normal * 26.0f)), 0, 26); break;
+        case Parameter::division: lane.division = std::clamp (static_cast<int> (std::lround (normal * 29.0f)), 0, 29); break;
         case Parameter::timingFeel: lane.timingFeel = static_cast<TimingFeel> (std::clamp (static_cast<int> (std::lround (normal * 2.0f)), 0, 2)); break;
         case Parameter::changeMode: lane.changeMode = static_cast<ChangeMode> (std::clamp (static_cast<int> (std::lround (normal * 6.0f)), 0, 6)); break;
         case Parameter::enabled: lane.enabled = normal >= 0.5f; break;
